@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,3 +30,16 @@ jobs:
         with:
           name: TubeAuto-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      # เก็บ APK ล่าสุดไว้ใน branch "apk" ด้วย (ดาวน์โหลดตรงจากหน้า repo ได้)
+      - name: Save APK to apk branch
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/debug/app-debug.apk out/TubeAuto.apk
+          cd out
+          git init -q -b apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add TubeAuto.apk
+          git commit -q -m "APK from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk
